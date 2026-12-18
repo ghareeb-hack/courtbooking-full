@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Manage Courts')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Manage Courts</h2>
+        <a th:href="@{/admin/courts/new}" class="btn btn-primary">+ Add New Court</a>
+    </div>
+
+    <div th:if="${param.saved}" class="alert alert-success">Court saved.</div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Hourly Rate</th>
+                <th>Hours</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="c : ${courts}">
+                <td th:text="${c.id}"></td>
+                <td th:text="${c.name}"></td>
+                <td th:text="${c.location}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(c.pricePerHour, 1, 'NONE', 2, 'POINT')}"></td>
+                <td th:text="${c.hoursLabel}"></td>
+                <td>
+                    <span class="badge" th:classappend="${c.status == 'ACTIVE'} ? 'bg-success' : 'bg-warning text-dark'" th:text="${c.status}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/courts/edit/{id}(id=${c.id})}" class="btn btn-warning btn-sm">Edit</a>
+                    <form th:action="@{/admin/courts/status/{id}(id=${c.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                th:text="${c.status == 'ACTIVE'} ? 'Set Maintenance' : 'Activate'">Toggle</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(courts)}">
+                <td colspan="7" class="text-center text-muted">No courts yet. Add your first court.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

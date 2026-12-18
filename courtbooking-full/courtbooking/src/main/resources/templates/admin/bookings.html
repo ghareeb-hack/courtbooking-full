@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('All Bookings')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <h2 class="mb-4">All System Bookings</h2>
+    <div th:if="${param.updated}" class="alert alert-success">Booking updated.</div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Court</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.id}"></td>
+                <td th:text="${b.user.name} + ' (' + ${b.user.email} + ')'"></td>
+                <td th:text="${b.court.name}"></td>
+                <td th:text="${b.bookingDate}"></td>
+                <td th:text="${b.timeLabel}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(b.totalPrice, 1, 'NONE', 2, 'POINT')}"></td>
+                <td>
+                    <span class="badge" th:classappend="${b.status == 'CONFIRMED'} ? 'bg-success' : 'bg-secondary'" th:text="${b.status}"></span>
+                </td>
+                <td>
+                    <form th:if="${b.status == 'CONFIRMED'}" th:action="@{/admin/bookings/cancel/{id}(id=${b.id})}" method="post">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                    <form th:if="${b.status == 'CANCELLED'}" th:action="@{/admin/bookings/confirm/{id}(id=${b.id})}" method="post">
+                        <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(bookings)}">
+                <td colspan="8" class="text-center text-muted">No bookings yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

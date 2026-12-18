@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('My Profile')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <div th:if="${param.updated}" class="alert alert-success">Profile updated.</div>
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card mb-3">
+                <div class="card-header">Account Info</div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> <span th:text="${account.name}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${account.email}"></span></p>
+                    <p><strong>Phone:</strong> <span th:text="${account.phone}"></span></p>
+                    <p><strong>Role:</strong> <span class="badge bg-primary" th:text="${account.role}"></span></p>
+                    <p class="mb-0"><strong>Total bookings:</strong> <span th:text="${bookingCount}">0</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Update Details</div>
+                <div class="card-body">
+                    <form th:action="@{/user/profile}" th:object="${profileForm}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" th:field="*{phone}" class="form-control" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h4>My Activity &amp; Operation History</h4>
+            <table class="table table-striped table-bordered mt-3">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Date/Time</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td th:text="${log.actionType}"></td>
+                        <td th:text="${log.description}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}">
+                        <td colspan="3" class="text-center text-muted">No activity recorded yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

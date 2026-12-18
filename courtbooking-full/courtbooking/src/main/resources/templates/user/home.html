@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Available Courts')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <h2 class="mb-3">Available Courts</h2>
+
+    <!-- Quick filters -->
+    <form th:action="@{/user/home}" method="get" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Court name or location">
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="0.01" min="0" name="maxPrice" th:value="${maxPrice}" class="form-control" placeholder="Max price per hour">
+        </div>
+        <div class="col-md-3">
+            <input type="number" min="0" max="23" name="hour" th:value="${hour}" class="form-control" placeholder="Open at hour (0-23)">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a th:href="@{/user/home}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Courts -->
+    <div class="row">
+        <div class="col-md-4 mb-4" th:each="court : ${courts}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${court.name}">Court Name</h5>
+                    <h6 class="card-subtitle mb-2 text-muted" th:text="${court.location}">Location</h6>
+                    <p class="card-text mb-1" th:text="'Open: ' + ${court.hoursLabel}">Open</p>
+                    <p class="fw-bold" th:text="'$' + ${#numbers.formatDecimal(court.pricePerHour, 1, 'NONE', 2, 'POINT')} + ' / hour'">$20 / hour</p>
+                </div>
+                <div class="card-footer bg-white border-top-0">
+                    <a th:href="@{/user/book/{id}(id=${court.id})}" class="btn btn-primary btn-sm">View Slots &amp; Book</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(courts)}" class="text-muted">No courts match your filters.</p>
+
+    <!-- Upcoming bookings -->
+    <h4 class="mt-4">My Upcoming Bookings</h4>
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr><th>Court</th><th>Date</th><th>Time</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="b : ${upcoming}">
+                <td th:text="${b.court.name}"></td>
+                <td th:text="${b.bookingDate}"></td>
+                <td th:text="${b.timeLabel}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(b.totalPrice, 1, 'NONE', 2, 'POINT')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(upcoming)}">
+                <td colspan="4" class="text-center text-muted">No upcoming bookings.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

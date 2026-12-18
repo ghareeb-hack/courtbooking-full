@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('My Bookings')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <h2 class="mb-4">My Bookings</h2>
+    <div th:if="${param.booked}" class="alert alert-success">Booking confirmed!</div>
+    <div th:if="${param.cancelled}" class="alert alert-success">Booking cancelled.</div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <p class="text-muted">Bookings can be cancelled up to 2 hours before they start.</p>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Court</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Total Price</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.court.name}"></td>
+                <td th:text="${b.bookingDate}"></td>
+                <td th:text="${b.timeLabel}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(b.totalPrice, 1, 'NONE', 2, 'POINT')}"></td>
+                <td>
+                    <span class="badge" th:classappend="${b.status == 'CONFIRMED'} ? 'bg-success' : 'bg-secondary'" th:text="${b.status}"></span>
+                </td>
+                <td>
+                    <form th:if="${b.status == 'CONFIRMED'}" th:action="@{/user/bookings/cancel/{id}(id=${b.id})}" method="post">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(bookings)}">
+                <td colspan="6" class="text-center text-muted">You have no bookings yet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Admin Profile')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container" style="max-width: 550px;">
+    <div th:if="${param.updated}" class="alert alert-success">Profile updated.</div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">Administrator Profile</div>
+        <div class="card-body">
+            <p><strong>Name:</strong> <span th:text="${account.name}"></span></p>
+            <p><strong>Email:</strong> <span th:text="${account.email}"></span></p>
+            <p><strong>Phone:</strong> <span th:text="${account.phone}"></span></p>
+            <p class="mb-0"><strong>Role:</strong> <span class="badge bg-danger" th:text="${account.role}"></span></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Update Settings</div>
+        <div class="card-body">
+            <form th:action="@{/admin/profile}" th:object="${profileForm}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" th:field="*{phone}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

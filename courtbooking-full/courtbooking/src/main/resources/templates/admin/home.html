@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container">
+    <h2 class="mb-4">Admin Dashboard</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card text-bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Courts</h5>
+                    <p class="display-6" th:text="${totalCourts}">0</p>
+                    <a th:href="@{/admin/courts}" class="text-white">Manage Courts &rarr;</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Today's Bookings</h5>
+                    <p class="display-6" th:text="${todayBookings}">0</p>
+                    <a th:href="@{/admin/bookings}" class="text-white">View Bookings &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Recent Operations</h4>
+    <table class="table table-sm table-bordered table-striped">
+        <thead class="table-dark">
+            <tr><th>Date/Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="log : ${recentLogs}">
+                <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${log.user.name}"></td>
+                <td th:text="${log.actionType}"></td>
+                <td th:text="${log.description}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentLogs)}">
+                <td colspan="4" class="text-center text-muted">No operations yet.</td>
+            </tr>
+        </tbody>
+    </table>
+    <a th:href="@{/admin/logs}">View all logs &rarr;</a>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

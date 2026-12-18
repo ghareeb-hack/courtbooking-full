@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Book Court')}"></head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container" style="max-width: 650px;">
+    <h2 class="mb-1" th:text="'Book: ' + ${court.name}">Book Court</h2>
+    <p class="text-muted" th:text="${court.location} + ' | Open ' + ${court.hoursLabel} + ' | $' + ${#numbers.formatDecimal(court.pricePerHour, 1, 'NONE', 2, 'POINT')} + ' / hour'"></p>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <!-- Step 1: choose a date -->
+    <form th:action="@{/user/book/{id}(id=${court.id})}" method="get" class="row g-2 mb-4">
+        <div class="col-8">
+            <input type="date" name="date" th:value="${dateText}" th:min="${todayText}" class="form-control">
+        </div>
+        <div class="col-4">
+            <button type="submit" class="btn btn-outline-primary w-100">Show Slots</button>
+        </div>
+    </form>
+
+    <!-- Slots for the chosen date -->
+    <h5 th:text="'Slots on ' + ${dateText}">Slots</h5>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr th:each="s : ${slots}">
+                <td th:text="${s.label}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${s.status == 'AVAILABLE'} ? 'bg-success' : 'bg-secondary'"
+                          th:text="${s.status}">AVAILABLE</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Step 2: book -->
+    <h5 class="mt-4">Book a slot</h5>
+    <form th:action="@{/user/book/{id}(id=${court.id})}" th:object="${bookingRequest}" method="post">
+        <input type="hidden" th:field="*{bookingDate}">
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">Start Time</label>
+                <select th:field="*{startHour}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">-- choose --</option>
+                    <option th:each="s : ${slots}" th:if="${s.status == 'AVAILABLE'}"
+                            th:value="${s.hour}" th:text="${s.label}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('startHour')}" th:errors="*{startHour}"></div>
+            </div>
+            <div class="col">
+                <label class="form-label">Duration</label>
+                <select th:field="*{durationHours}" class="form-select" th:errorclass="is-invalid">
+                    <option value="1">1 hour</option>
+                    <option value="2">2 hours</option>
+                    <option value="3">3 hours</option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('durationHours')}" th:errors="*{durationHours}"></div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Confirm Booking</button>
+        <a th:href="@{/user/home}" class="btn btn-link w-100 mt-2">Back to courts</a>
+    </form>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
